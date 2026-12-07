@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Expense Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:Arial;padding:20px;max-width:500px;margin:auto}
+input,select,button{width:100%;padding:10px;margin:5px 0}
+button{background:black;color:white;border:none}
+.card{background:#f2f2f2;padding:10px;margin:5px 0;border-radius:8px}
+</style>
+</head>
+<body>
+<h2>💰 Expense Tracker</h2>
+<h3>Total: ₹<span id="total">0</span></h3>
+
+<input id="name" placeholder="Kya kharcha kiya? ex: Chai">
+<input id="amount" type="number" placeholder="Amount">
+<select id="cat">
+<option>Food</option><option>Travel</option>
+<option>Shopping</option><option>Other</option>
+</select>
+<button onclick="add()">Add Expense</button>
+
+<div id="list"></div>
+<canvas id="chart"></canvas>
+
+<script>
+let expenses = JSON.parse(localStorage.getItem('exp')||'[]');
+let chart;
+function render(){
+ let t=0; let html='';
+ let cats={};
+ expenses.forEach((e,i)=>{
+  t+=+e.amount;
+  cats[e.cat]=(cats[e.cat]||0)+ +e.amount;
+  html+=`<div class="card">${e.name} - ₹${e.amount} (${e.cat}) <button onclick="del(${i})">X</button></div>`;
+ });
+ document.getElementById('total').innerText=t;
+ document.getElementById('list').innerHTML=html;
+ if(chart) chart.destroy();
+ chart=new Chart(document.getElementById('chart'),{
+  type:'pie',
+  data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats)}]}
+ });
+}
+function add(){
+ let n=document.getElementById('name').value;
+ let a=document.getElementById('amount').value;
+ let c=document.getElementById('cat').value;
+ if(!n||!a) return alert('Naam aur Amount daal');
+ expenses.push({name:n,amount:a,cat:c});
+ localStorage.setItem('exp',JSON.stringify(expenses));
+ document.getElementById('name').value='';
+ document.getElementById('amount').value='';
+ render();
+}
+function del(i){ expenses.splice(i,1); localStorage.setItem('exp',JSON.stringify(expenses)); render(); }
+render();
+</script>
+</body>
+</html>
